@@ -1,0 +1,23 @@
+背景：这个仓库是我们做的 KomariGo iOS 壳，GitHub Actions 已经产出 KomariGo-2.0.0-unsigned.ipa（未签名）。用户反馈「朋友试了都无法安装」。
+
+任务（只做审查与文档，不要改业务代码）：
+1. 审查仓库里的 iOS 工程与 IPA 产物结构，列出可能导致「装不上」的**技术原因**，逐条给出判定依据（文件/键值/权限）。重点关注：
+   - 是否带签名（_CodeSignature / embedded.mobileprovision 是否存在）
+   - Info.plist 是否缺 CFBundleIconName / CFBundleSupportedPlatforms / MinimumOSVersion / UILaunchScreen 等安装必需项
+   - Payload 内可执行文件权限位、架构（arm64）、UIRequiredDeviceCapabilities
+   - 是否会被 iOS 判定为「无法验证完整性」
+2. 在仓库根目录新增 `docs/iOS安装说明.md`（中文，表格化），内容：
+   - 为什么未签名 IPA 不能直接点开安装（iOS 的签名校验机制，一句话讲清）
+   - 四条可行路径：① Sideloadly（Windows/Mac，个人 Apple ID，7 天，最多 3 个 App）② AltStore / SideStore（需 AltServer，自动续签）③ TrollStore（仅特定 iOS 版本，免签永久）④ 免安装兜底：Safari 打开 Web 版「添加到主屏幕」
+   - **常见报错对照表**：错误原文 → 真实原因 → 解决步骤。至少覆盖：
+     "无法安装此 App，因为无法验证其完整性" / "Unable to Install ... integrity could not be verified"
+     "The app was not signed" / "codesign failed"
+     "Provisioning profile doesn't include the application-identifier entitlement"
+     "Your device is not supported" / "requires iOS 15.0 or later"
+     "Maximum number of apps for free development profiles has been reached"
+     "Apple ID 需要专用密码 / app-specific password"
+     "This app cannot be installed because its integrity could not be verified"（手机上直接点 IPA）
+   - 每个朋友只能用自己的 Apple ID 签自己的那份（不能共享同一份签名包）
+3. 如果审查发现工程本身确实缺项（例如缺 CFBundleIconName），给出最小修改并在 project.yml / Info.plist 里改好，写明改了哪几行。
+
+最后输出：技术原因清单 + 新增文件路径 + 若有改动则列出 diff 摘要。
