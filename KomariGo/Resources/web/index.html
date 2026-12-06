@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#05070D">
+  <title>KomariGo</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <div class="aurora-bg" aria-hidden="true"></div>
+
+  <main class="app-shell">
+    <!-- 1. 连接页 -->
+    <section id="screen-login" class="screen" aria-label="连接服务器">
+      <div class="login-wrap">
+        <div class="brand-area">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 36 36" fill="none">
+              <polyline points="4,24 11,17 16,21 24,10 32,14" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="24" cy="10" r="2.5" fill="#FFFFFF"/>
+            </svg>
+          </div>
+          <h1 class="brand-title">KomariGo</h1>
+          <p class="brand-sub">服务器状态，一屏看清</p>
+        </div>
+
+        <form id="login-form" class="glass form-card" novalidate>
+          <div class="field-group">
+            <label class="field-label" for="input-host">服务器地址</label>
+            <input id="input-host" class="field-input" type="url" inputmode="url" autocomplete="url" placeholder="https://monitor.example.com" required>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="input-user">用户名</label>
+            <input id="input-user" class="field-input" type="text" autocomplete="username" placeholder="管理员用户名">
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="input-pass">密码</label>
+            <div class="pwd-wrap">
+              <input id="input-pass" class="field-input" type="password" autocomplete="current-password" placeholder="输入密码">
+              <button type="button" id="btn-toggle-pwd" class="pwd-eye" aria-label="切换密码可见性">
+                <svg id="icon-eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+                <svg id="icon-eye-closed" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/>
+                  <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c6.5 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/>
+                  <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/>
+                  <line x1="2" y1="2" x2="22" y2="22"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="tfa-section">
+            <button type="button" id="btn-toggle-tfa" class="tfa-toggle" aria-expanded="false">
+              <span>两步验证码（如已开启）</span>
+              <svg class="tfa-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </button>
+            <div id="tfa-box" class="tfa-box">
+              <input id="input-tfa" class="field-input tabular-nums" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6 位数字验证码">
+            </div>
+          </div>
+
+          <button type="submit" id="btn-connect" class="btn-primary">
+            <span class="btn-text">连接</span>
+            <span class="btn-spinner hidden" aria-hidden="true"></span>
+          </button>
+
+          <button type="button" id="btn-public-only" class="btn-ghost">只浏览公开数据</button>
+        </form>
+
+        <div id="login-error" class="error-bar hidden" role="alert"></div>
+      </div>
+    </section>
+
+    <!-- 2. 概览页 -->
+    <section id="screen-overview" class="screen" aria-label="服务器概览">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 id="ov-sitename" class="topbar-title">Komari</h1>
+          <p id="ov-subtitle" class="topbar-sub">加载中...</p>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" id="btn-ov-refresh" class="glass-btn" aria-label="刷新数据">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+              <polyline points="21 3 21 9 15 9"/>
+            </svg>
+          </button>
+          <button type="button" id="btn-ov-settings" class="glass-btn" aria-label="打开设置">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div id="ptr-wrap" class="ptr-indicator" aria-hidden="true">
+        <svg class="ptr-arc" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="2.2"/>
+          <path class="ptr-arc-fg" d="M12 3a9 9 0 0 1 9 9" fill="none" stroke="#38E1FF" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+        <span id="ptr-text">下拉刷新</span>
+      </div>
+
+      <div id="ov-pull-area" class="page-body">
+        <div id="ov-offline-banner" class="offline-banner hidden"></div>
+        <div id="ov-hero" class="hero-grid"></div>
+        <div id="ov-nodes" class="node-list"></div>
+        <div id="ov-state" class="state-box hidden"></div>
+      </div>
+    </section>
+
+    <!-- 3. 节点详情页 -->
+    <section id="screen-detail" class="screen" aria-label="节点详情">
+      <header class="topbar">
+        <div class="topbar-left topbar-with-back">
+          <button type="button" id="btn-dt-back" class="glass-btn" aria-label="返回概览">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6"/>
+            </svg>
+          </button>
+          <div class="topbar-title-wrap">
+            <h1 id="dt-title" class="topbar-title">节点详情</h1>
+            <p id="dt-subtitle" class="topbar-sub"></p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" id="btn-dt-refresh" class="glass-btn" aria-label="刷新节点详情">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+              <polyline points="21 3 21 9 15 9"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+      <div id="dt-body" class="page-body detail-body"></div>
+    </section>
+
+    <!-- 4. 设置页 -->
+    <section id="screen-settings" class="screen" aria-label="设置">
+      <header class="topbar">
+        <div class="topbar-left topbar-with-back">
+          <button type="button" id="btn-st-back" class="glass-btn" aria-label="返回">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6"/>
+            </svg>
+          </button>
+          <h1 class="topbar-title">设置</h1>
+        </div>
+      </header>
+      <div id="st-body" class="page-body settings-body"></div>
+    </section>
+  </main>
+
+  <!-- 底部占比抽屉 -->
+  <div id="share-drawer" class="drawer-backdrop" aria-hidden="true">
+    <div class="drawer-sheet" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+      <div class="drawer-handle" aria-hidden="true"></div>
+      <div class="drawer-header">
+        <h2 id="drawer-title" class="drawer-title">各节点占比</h2>
+        <button type="button" id="btn-drawer-close" class="glass-btn small" aria-label="关闭抽屉">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div id="drawer-list" class="drawer-list"></div>
+    </div>
+  </div>
+
+  <!-- 二次确认弹窗 -->
+  <div id="confirm-modal" class="modal-backdrop" aria-hidden="true">
+    <div class="glass modal-card" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">
+      <h2 id="confirm-title" class="modal-title">确认操作</h2>
+      <p id="confirm-desc" class="modal-desc"></p>
+      <div class="modal-actions">
+        <button type="button" id="btn-confirm-cancel" class="btn-modal-cancel">取消</button>
+        <button type="button" id="btn-confirm-ok" class="btn-modal-danger">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="mock.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

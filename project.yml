@@ -1,0 +1,48 @@
+name: KomariGo
+
+options:
+  bundleIdPrefix: com.lcdcxp
+  deploymentTarget:
+    iOS: "15.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "2.0.0"
+    CURRENT_PROJECT_VERSION: "20"
+
+targets:
+  KomariGo:
+    type: application
+    platform: iOS
+    deploymentTarget: "15.0"
+    sources:
+      - path: KomariGo
+        excludes:
+          - Resources
+          - Resources/**
+          - Info.plist
+      - path: KomariGo/Resources
+        type: folder
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_NAME: KomariGo
+        PRODUCT_BUNDLE_IDENTIFIER: com.lcdcxp.komarigo
+        INFOPLIST_FILE: KomariGo/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1"
+        MARKETING_VERSION: "2.0.0"
+        CURRENT_PROJECT_VERSION: "20"
+        GENERATE_INFOPLIST_FILE: NO
+
+schemes:
+  KomariGo:
+    build:
+      targets:
+        KomariGo: all
+    run:
+      config: Debug
+    archive:
+      config: Release
